@@ -1,0 +1,12 @@
+# Team-private values and data: never commit
+params_team.m
+data/team/*
+!data/team/.gitkeep
+# MATLAB
+*.asv
+*.autosave
+*.mex*
+slprj/
+figures/*.png
+figures/*.gif
+results/

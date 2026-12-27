@@ -1,0 +1,67 @@
+function p = params_public()
+%PARAMS_PUBLIC Generic 21700 accumulator parameters (public, committed).
+%   Every value is SI, with the unit in the field name. Each field is tagged:
+%   [datasheet]  taken from a public cell datasheet -> VERIFY against your copy
+%   [assumed]    engineering assumption -> swept or sampled in studies
+%   [rule]       competition rule or design requirement
+%   Replace with params_team.m (git-ignored) for team-specific values.
+
+% ---- Cell (generic 21700, 4.5 Ah class) -----------------------------------
+p.cell.capacity_Ah      = 4.5;      % [datasheet] verify
+p.cell.mass_kg          = 0.069;    % [datasheet] verify
+p.cell.diameter_m       = 21.45e-3; % [datasheet] verify
+p.cell.height_m         = 70.75e-3; % [datasheet] verify
+p.cell.Vnom_V           = 3.6;      % [datasheet] verify
+p.cell.Imax_A           = 60;       % [datasheet] max continuous discharge, verify
+p.cell.DCIR_25C_ohm     = 6.57e-3;  % [datasheet] 1 s pulse at 25 C, verify
+
+% ---- Cell thermal ---------------------------------------------------------
+p.cell.cp_JkgK          = 900;      % [assumed]
+p.cell.k_radial_WmK     = 0.8;      % [assumed]
+p.cell.k_axial_WmK      = 15;       % [assumed] unknown; sweep 5..30
+
+% ---- DCIR vs temperature (Arrhenius-type scale factor) --------------------
+p.dcir.Ea_J_mol         = 20e3;     % [assumed] activation energy, sweep
+p.dcir.Tref_K           = 298.15;   % reference temperature (25 C)
+p.dcir.R_gas_J_molK     = 8.314;
+p.dcir.spread_sigma     = 0.05;     % [assumed] cell-to-cell sigma, fraction of mean
+
+% ---- Pack layout ----------------------------------------------------------
+p.pack.n_series         = 140;      % [assumed] 140s3p
+p.pack.n_parallel       = 3;
+p.pack.n_modules        = 5;
+p.pack.cells_per_module = p.pack.n_series*p.pack.n_parallel/p.pack.n_modules;
+
+% ---- Busbar ---------------------------------------------------------------
+p.bus.thickness_m       = 0.2e-3;   % [assumed]
+p.bus.resistivity_ohm_m = 1.7e-8;   % [assumed] copper-class; replace with alloy value
+p.bus.heat_share        = 0.10;     % [assumed] fraction of cell heat; sweep 0..0.2
+
+% ---- Air side -------------------------------------------------------------
+p.air.rho_kgm3          = 1.12;     % air near 40 C
+p.air.cp_JkgK           = 1007;
+p.air.mu_Pas            = 1.9e-5;
+p.air.k_WmK             = 0.027;
+p.air.Pr                = 0.71;
+p.air.Tamb_C            = 37;       % [rule/assumed] hot-day ambient
+p.geom.spacing_m        = 2.0e-3;   % [assumed] design variable, swept 1.5..3 mm
+p.geom.h_uncertainty    = 0.18;     % [assumed] +-18 % on h and airflow
+
+% ---- Fan (replace with datasheet PQ points) -------------------------------
+p.fan.Q_m3s             = [0 0.005 0.010 0.015 0.019];   % [assumed] placeholder
+p.fan.dP_Pa             = [420 380 310 190 0];           % [assumed] placeholder
+p.fan.power_max_W       = 7.2;      % [rule/assumed] budget per module
+p.fan.current_max_A     = 15;
+
+% ---- Requirements ---------------------------------------------------------
+p.req.Tcore_max_autocross_C = 55;   % at 60 A RMS pack current
+p.req.Tcore_max_endurance_C = 43;   % at 40 A RMS pack current
+p.req.Tamb_autocross_C      = 37;
+p.req.Tamb_endurance_C      = 33;
+p.req.dT_internal_max_C     = 5;
+p.req.dT_cell_to_cell_max_C = 5;
+p.req.Tcell_rule_max_C      = 60;   % [rule] FSAE limit unless datasheet is lower
+p.req.monitor_fraction      = 0.20; % [rule] fraction of cells with sensors
+p.req.I_rms_autocross_A     = 60;
+p.req.I_rms_endurance_A     = 40;
+end
