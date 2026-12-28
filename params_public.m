@@ -53,6 +53,18 @@ p.fan.dP_Pa             = [420 380 310 190 0];           % [assumed] placeholder
 p.fan.power_max_W       = 7.2;      % [rule/assumed] budget per module
 p.fan.current_max_A     = 15;
 
+% ---- Synthetic drive cycle (shape is invented; timing is from a real run) ----
+p.cycle.dt_s                 = 0.1;      % sample time
+p.cycle.lap_file             = 'waterloo_2025_endurance_laps.csv';
+p.cycle.n_laps_endurance     = 22;       % full endurance; 11 recorded laps are repeated
+p.cycle.autocross_lap_s      = 75.240;   % best autocross time, 2025 results
+p.cycle.smooth_s             = 0.5;      % moving-average smoothing of the template
+% Lap template: fraction of lap time and relative pack current (1 = full power,
+% negative = regen). Purely illustrative: replace with a measured log when available.
+p.cycle.tpl_frac = [0.10 0.06 0.05 0.12 0.07 0.04 0.10 0.08 0.06 0.12 0.06 0.14];
+p.cycle.tpl_lvl  = [1.00 0.25 -0.50 0.90 0.20 -0.40 1.00 0.30 -0.30 0.80 0.15 0.50];
+p.cycle.peak_limit_A         = 180;      % pack peak current sanity limit (3 x 60 A cell max)
+
 % ---- Requirements ---------------------------------------------------------
 p.req.Tcore_max_autocross_C = 55;   % at 60 A RMS pack current
 p.req.Tcore_max_endurance_C = 43;   % at 40 A RMS pack current
