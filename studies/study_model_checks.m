@@ -14,12 +14,12 @@ xlabel('Heat transfer coefficient h (W/m^2K)'); ylabel('Biot number'); ylim([0 1
 title('Biot number: radial nodes are needed (shaded = team h range)');
 
 nexttile; hold on;
-Q = 0:0.05:3.5;
+Q = 0:0.05:8;
 plot(Q, arrayfun(@(q) radial_dT_steady(p, q), Q), 'Color', blue, 'LineWidth', 1.5);
 yline(p.req.dT_internal_max_C, '--', 'limit', 'Color', grey);
 Qm = [heat_cell(p, 40, 25), heat_cell(p, 60, 25)];
 plot(Qm, arrayfun(@(q) radial_dT_steady(p, q), Qm), 'o', 'Color', orange, 'MarkerFaceColor', orange);
-xlabel('Heat per cell (W)'); ylabel('Core minus surface (C)'); title('Internal gradient at steady state; dots = 40 A and 60 A');
+xlabel('Heat per cell (W)'); ylabel('Core minus surface (C)'); ylim([0 10]); title('Internal gradient at steady state; dots = 40 A and 60 A');
 
 nexttile; hold on;
 I = 0:2:100;
@@ -27,7 +27,7 @@ plot(I, heat_cell(p, I, 25), 'Color', blue, 'LineWidth', 1.5);
 [~, Qb] = heat_busbar(p, I);
 plot(I, Qb, 'Color', orange, 'LineWidth', 1.5);
 xlabel('Pack current (A)'); ylabel('Heat per cell (W)');
-legend({'cell I^2R', 'busbar share'}, 'Location', 'northwest'); title('Heat grows with current squared');
+legend({'cell I^2R x pulse factor', 'busbar share'}, 'Location', 'northwest'); title('Heat grows with current squared');
 
 nexttile; hold on;
 C = cell_heat_capacity(p);  tm = 0:0.1:20;

@@ -15,7 +15,7 @@ root = fileparts(fileparts(mfilename('fullpath')));
 if nargin < 2, file = fullfile(root, 'data', 'team', 'Master_DCIR_Summary.csv'); end
 M = load_dcir_measurements(file);
 
-soc_meas = 0.2;                                   % assumed from OCV near 3.50 V
+soc_meas = 0.5;                                   % conservative default: no SOC correction
 if isfield(p.dcir, 'soc_at_measurement'), soc_meas = p.dcir.soc_at_measurement; end
 Rg = p.dcir.R_gas_J_molK;  Tref = p.dcir.Tref_K;
 

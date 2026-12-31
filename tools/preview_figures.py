@@ -64,7 +64,8 @@ def dcir(T_C, soc=None, p=P):
 
 
 def heat_cell(I_pack, T_C, soc=None):
-    return (np.asarray(I_pack) / NPAR) ** 2 * dcir(T_C, soc)
+    # R is the 1 s value; the pulse factor covers the longer real pulse (conservative, see docs)
+    return (np.asarray(I_pack) / NPAR) ** 2 * dcir(T_C, soc) * P.get("dcir.pulse_factor", 1.0)
 
 
 def heat_busbar(I_pack):
@@ -198,18 +199,18 @@ def fig_checks():
     label(a, 65, 0.8, "team h range", BLUE, ha="center")
     a.set(xlabel="Heat transfer coefficient h (W/m²K)", ylabel="Biot number", ylim=(0, 1))
     a.set_title("Biot number: radial nodes are needed")
-    a = ax[0, 1]; Q = np.arange(0, 3.51, 0.05)
+    a = ax[0, 1]; Q = np.arange(0, 8.01, 0.05)
     a.plot(Q, radial_dT(Q), color=BLUE, lw=1.8)
     a.axhline(P["req.dT_internal_max_C"], color=QUIET, ls="--", lw=1); label(a, 0.05, P["req.dT_internal_max_C"] + 0.1, "5 °C limit", QUIET)
     Qm = np.array([float(heat_cell(40, 25)), float(heat_cell(60, 25))])
     a.plot(Qm, radial_dT(Qm), "o", color=ORANGE)
-    for q, lab in zip(Qm, ["40 A", "60 A"]): label(a, q + 0.06, radial_dT(q) - 0.45, f"{lab}: {radial_dT(q):.1f} °C", ORANGE)
-    a.set(xlabel="Heat per cell (W)", ylabel="Core minus surface (°C)", ylim=(0, 6))
+    for q, lab in zip(Qm, ["40 A", "60 A"]): label(a, q + 0.1, radial_dT(q) - 0.7, f"{lab}: {radial_dT(q):.1f} °C", ORANGE)
+    a.set(xlabel="Heat per cell (W)", ylabel="Core minus surface (°C)", ylim=(0, 10))
     a.set_title("Internal gradient at steady state")
     a = ax[1, 0]; I = np.arange(0, 101, 2)
     a.plot(I, heat_cell(I, 25), color=BLUE, lw=1.8); a.plot(I, heat_busbar(I)[1], color=ORANGE, lw=1.8)
-    label(a, 62, float(heat_cell(62, 25)) - 0.5, "cell I²R", BLUE, ha="left")
-    label(a, 62, float(heat_busbar(62)[1]) + 0.35, "busbar share", ORANGE, ha="left")
+    label(a, 56, float(heat_cell(56, 25)) - 1.2, f"cell I²R x pulse factor {P['dcir.pulse_factor']:.1f}", BLUE, ha="left")
+    label(a, 62, float(heat_busbar(62)[1]) + 0.5, "busbar share", ORANGE, ha="left")
     a.set(xlabel="Pack current (A)", ylabel="Heat per cell (W)"); a.set_title("Heat grows with current squared")
     a = ax[1, 1]; tm = np.arange(0, 20.01, 0.1)
     for I0, T0, Tl, col, nm in [(40, P["req.Tamb_endurance_C"], P["req.Tcore_max_endurance_C"], BLUE, "40 A, endurance"),

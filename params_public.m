@@ -18,14 +18,17 @@ p.cell.DCIR_25C_ohm     = 6.57e-3;  % [datasheet] 1 s pulse at 25 C, verify
 % ---- Cell thermal ---------------------------------------------------------
 p.cell.cp_JkgK          = 900;      % [assumed]
 p.cell.k_radial_WmK     = 0.8;      % [assumed]
-p.cell.k_axial_WmK      = 15;       % [assumed] unknown; sweep 5..30
+p.cell.k_axial_WmK      = 5;        % [assumed, CONSERVATIVE] unknown; range 5..30, low end spreads heat worst
 
 % ---- DCIR vs temperature (Arrhenius-type scale factor) --------------------
-p.dcir.Ea_J_mol         = 20e3;     % [assumed] activation energy, sweep
+p.dcir.Ea_J_mol         = 10e3;     % [assumed, CONSERVATIVE] range 10..30 kJ/mol; low end keeps R high when hot
 p.dcir.Tref_K           = 298.15;   % reference temperature (25 C)
 p.dcir.R_gas_J_molK     = 8.314;
-p.dcir.soc_at_measurement = 0.2;   % [assumed] SOC of the pulse tests, from OCV near 3.50 V; replace with your OCV-SOC curve
-p.dcir.spread_sigma     = 0.05;     % [assumed] cell-to-cell sigma, fraction of mean
+p.dcir.soc_at_measurement = 0.5;   % [assumed, CONSERVATIVE] SOC of the pulse tests; 0.5 applies no SOC correction (highest reference R). Replace with your OCV-SOC curve
+p.dcir.spread_sigma     = 0.10;     % [assumed, CONSERVATIVE] cell-to-cell sigma, fraction of mean (2x a typical screened lot)
+% Pulse-length factor: heat uses R_1s x pulse_factor, because resistance keeps rising during a
+% multi-second pulse (polarisation). Not measured: range 1.0 to 1.5, sweep it in Phase 7.
+p.dcir.pulse_factor     = 1.5;      % [assumed, CONSERVATIVE] top of the 1.0..1.5 range
 % SOC dependence, multiplies the 25 C value (1.0 at SOC 0.5). Replace with pulse-test data.
 p.dcir.soc_grid         = [0 0.1 0.2 0.5 0.8 1.0];     % [assumed]
 p.dcir.soc_factor       = [1.35 1.12 1.05 1.0 0.98 0.97]; % [assumed]
