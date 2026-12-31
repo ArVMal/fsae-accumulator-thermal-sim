@@ -7,6 +7,5 @@ data/team/*
 *.autosave
 *.mex*
 slprj/
-figures/*.png
-figures/*.gif
+figures/team/
 results/

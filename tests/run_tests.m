@@ -5,10 +5,16 @@ if nargin < 1, p = load_params('public'); end
 results = {};
 
 % --- Implemented now ---------------------------------------------------
-% Heat per cell: 6.57 mohm, pack current 40 A and 60 A on a 3P group
+% Heat per cell: pack current split over the parallel group, I^2 R at the 25 C reference
 Q40 = heat_cell(p, 40, 25);  Q60 = heat_cell(p, 60, 25);
-results = record(results, 'Heat at 40 A pack RMS, about 1.17 W/cell', abs(Q40-1.168) < 0.02, sprintf('%.3f W',Q40));
-results = record(results, 'Heat at 60 A pack RMS, about 2.63 W/cell', abs(Q60-2.628) < 0.02, sprintf('%.3f W',Q60));
+Q40_exp = (40/p.pack.n_parallel)^2 * p.cell.DCIR_25C_ohm;
+Q60_exp = (60/p.pack.n_parallel)^2 * p.cell.DCIR_25C_ohm;
+results = record(results, 'Heat at 40 A pack current equals I^2 R', abs(Q40-Q40_exp) < 1e-6*Q40_exp, sprintf('%.3f W', Q40));
+results = record(results, 'Heat at 60 A pack current equals I^2 R', abs(Q60-Q60_exp) < 1e-6*Q60_exp, sprintf('%.3f W', Q60));
+if strcmp(p.mode, 'public')
+    results = record(results, 'Heat at 40 A matches team slides (about 1.17 W)', abs(Q40-1.168) < 0.02, sprintf('%.3f W', Q40));
+    results = record(results, 'Heat at 60 A matches team slides (about 2.63 W)', abs(Q60-2.628) < 0.02, sprintf('%.3f W', Q60));
+end
 
 % Heat scales with I^2
 results = record(results, 'Heat scales with current squared', abs(Q60/Q40 - (60/40)^2) < 1e-9);
@@ -40,6 +46,35 @@ expected_s = sum(repmat(Tl.time_s, 2, 1));
 results = record(results, 'Endurance duration matches lap times', abs(te(end)+p.cycle.dt_s - expected_s) < 1, sprintf('%.0f s', te(end)));
 [Iw, ~] = rms_window(te, Ie, 60);
 results = record(results, '60 s window RMS >= whole-run RMS', Iw >= sqrt(mean(Ie.^2)), sprintf('%.1f A', Iw));
+
+% Phase 2: busbar heat, SOC integration, adiabatic rate
+[Qb40, Qb40c] = heat_busbar(p, 40);  [Qb60, ~] = heat_busbar(p, 60);
+results = record(results, 'Busbar heat 0.40 W at 40 A', abs(Qb40-0.40) < 0.02, sprintf('%.3f W', Qb40));
+results = record(results, 'Busbar heat 0.89 W at 60 A', abs(Qb60-0.89) < 0.02, sprintf('%.3f W', Qb60));
+if strcmp(p.mode, 'public')
+    results = record(results, 'Busbar share is 10 to 12 % of cell heat at 40 A', Qb40c/Q40 > 0.10 && Qb40c/Q40 < 0.12, sprintf('%.1f %%', 100*Qb40c/Q40));
+end
+ts = (0:1:1800)';  Is = 3*p.cell.capacity_Ah*ones(size(ts));   % 1C per cell for 1800 s
+soc_s = soc_from_current(p, ts, Is, 1);
+results = record(results, 'Coulomb counting: 1C for 30 min drops SOC by 0.5', abs(soc_s(end)-0.5) < 1e-6, sprintf('%.4f', soc_s(end)));
+results = record(results, 'DCIR higher at low SOC', dcir_at_temperature(p,25,0.1) > dcir_at_temperature(p,25,0.8));
+rate_Kmin = Q40*p.pack.n_series*p.pack.n_parallel / (cell_heat_capacity(p)*p.pack.n_series*p.pack.n_parallel) * 60;
+rate_exp  = Q40_exp * 60 / cell_heat_capacity(p);
+results = record(results, 'Pack adiabatic rise rate equals Q/(m cp)', abs(rate_Kmin-rate_exp) < 1e-9, sprintf('%.3f K/min', rate_Kmin));
+if strcmp(p.mode, 'public')
+    results = record(results, 'Adiabatic rise about 1.13 K/min at 40 A (team slides)', abs(rate_Kmin-1.13) < 0.03, sprintf('%.3f K/min', rate_Kmin));
+end
+[~, ~, soc_e] = cycle_heat(p, te, Ie, p.req.Tamb_endurance_C);
+results = record(results, 'Endurance SOC end between 0.15 and 0.90', soc_e(end) > 0.15 && soc_e(end) < 0.90, sprintf('%.2f', soc_e(end)));
+
+% DCIR model shape and (team mode) measured data
+results = record(results, 'DCIR at the reference point equals DCIR_25C_ohm', abs(dcir_at_temperature(p,25,0.5)-p.cell.DCIR_25C_ohm) < 1e-9*p.cell.DCIR_25C_ohm);
+dfile = fullfile(fileparts(which('run_tests')), '..', 'data', 'team', 'Master_DCIR_Summary.csv');
+if strcmp(p.mode, 'team') && exist(dfile, 'file')
+    Md = load_dcir_measurements(dfile);
+    results = record(results, 'DCIR file: 64 unique cells after cleaning', height(Md) == 64, sprintf('%d', height(Md)));
+    results = record(results, 'DCIR file: no value below 1 mOhm after unit fix', all(Md.R_mOhm > 1));
+end
 
 % --- TODO: implement as phases are completed ---------------------------
 todo = {'Energy balance below 0.5 % (Phase 3)', ...

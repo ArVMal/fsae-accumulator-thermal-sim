@@ -24,18 +24,26 @@ p.cell.k_axial_WmK      = 15;       % [assumed] unknown; sweep 5..30
 p.dcir.Ea_J_mol         = 20e3;     % [assumed] activation energy, sweep
 p.dcir.Tref_K           = 298.15;   % reference temperature (25 C)
 p.dcir.R_gas_J_molK     = 8.314;
+p.dcir.soc_at_measurement = 0.2;   % [assumed] SOC of the pulse tests, from OCV near 3.50 V; replace with your OCV-SOC curve
 p.dcir.spread_sigma     = 0.05;     % [assumed] cell-to-cell sigma, fraction of mean
+% SOC dependence, multiplies the 25 C value (1.0 at SOC 0.5). Replace with pulse-test data.
+p.dcir.soc_grid         = [0 0.1 0.2 0.5 0.8 1.0];     % [assumed]
+p.dcir.soc_factor       = [1.35 1.12 1.05 1.0 0.98 0.97]; % [assumed]
 
 % ---- Pack layout ----------------------------------------------------------
 p.pack.n_series         = 140;      % [assumed] 140s3p
 p.pack.n_parallel       = 3;
 p.pack.n_modules        = 5;
+p.soc0                  = 1.0;      % start of run
 p.pack.cells_per_module = p.pack.n_series*p.pack.n_parallel/p.pack.n_modules;
 
 % ---- Busbar ---------------------------------------------------------------
 p.bus.thickness_m       = 0.2e-3;   % [assumed]
 p.bus.resistivity_ohm_m = 1.7e-8;   % [assumed] copper-class; replace with alloy value
-p.bus.heat_share        = 0.10;     % [assumed] fraction of cell heat; sweep 0..0.2
+p.bus.R_ohm             = 0.25e-3;  % [team slides] busbar resistance implied by 0.40 W at 40 A and 0.89 W at 60 A
+p.bus.cells_per_busbar  = 3;        % [assumed] one busbar joins one 3P group; its heat is split over those cells
+p.bus.R_uncertainty     = 0.30;     % [assumed] +-30 % on R_ohm in sensitivity and Monte Carlo
+% Geometry cross-check: R = rho*L/(w*t) -> L/w = R*t/rho, about 2.9 for copper at 0.2 mm
 
 % ---- Air side -------------------------------------------------------------
 p.air.rho_kgm3          = 1.12;     % air near 40 C
@@ -61,8 +69,8 @@ p.cycle.autocross_lap_s      = 75.240;   % best autocross time, 2025 results
 p.cycle.smooth_s             = 0.5;      % moving-average smoothing of the template
 % Lap template: fraction of lap time and relative pack current (1 = full power,
 % negative = regen). Purely illustrative: replace with a measured log when available.
-p.cycle.tpl_frac = [0.10 0.06 0.05 0.12 0.07 0.04 0.10 0.08 0.06 0.12 0.06 0.14];
-p.cycle.tpl_lvl  = [1.00 0.25 -0.50 0.90 0.20 -0.40 1.00 0.30 -0.30 0.80 0.15 0.50];
+p.cycle.tpl_frac = [0.07 0.09 0.05 0.08 0.10 0.04 0.07 0.12 0.06 0.08 0.12 0.12];
+p.cycle.tpl_lvl  = [1.00 0.00 -0.40 1.00 0.00 -0.30 1.00 0.00 -0.30 1.00 0.00 0.00];
 p.cycle.peak_limit_A         = 180;      % pack peak current sanity limit (3 x 60 A cell max)
 
 % ---- Requirements ---------------------------------------------------------

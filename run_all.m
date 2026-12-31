@@ -11,7 +11,18 @@ fprintf('Running with "%s" parameters.\n', p.mode);
 % 1. Verification (must pass before any study)
 run_tests(p);
 
-% 2. Studies: uncomment as each phase is completed
+% 2. Figures and fits (saved to figures/, or figures/team/ in team mode)
+oldvis = get(0, 'DefaultFigureVisible');  set(0, 'DefaultFigureVisible', 'off');
+cleanup = onCleanup(@() set(0, 'DefaultFigureVisible', oldvis));
+study_plot_cycle(p);
+study_model_checks(p);
+study_dcir_model(p);
+study_heat_summary(p);
+if strcmp(p.mode, 'team') && exist(fullfile(root, 'data', 'team', 'Master_DCIR_Summary.csv'), 'file')
+    fit_dcir(p);
+end
+
+% 3. Studies: uncomment as each phase is completed
 % study_sensitivity(p);   % Phase 7, step 1
 % study_pareto(p);        % Phase 7, step 2
 % study_montecarlo(p);    % Phase 7, step 3
